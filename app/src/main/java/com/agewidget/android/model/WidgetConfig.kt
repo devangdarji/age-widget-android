@@ -24,6 +24,17 @@ enum class TextAlignMode {
     RIGHT
 }
 
+enum class WidgetFontFamily(val displayName: String, val systemFontName: String?) {
+    DEFAULT("System Default", null),
+    SANS_LIGHT("Clean Light", "sans-serif-light"),
+    SANS_MEDIUM("Medium", "sans-serif-medium"),
+    CONDENSED("Condensed", "sans-serif-condensed"),
+    SERIF("Serif", "serif"),
+    MONOSPACE("Monospace", "monospace"),
+    CASUAL("Casual", "casual"),
+    CURSIVE("Cursive", "cursive")
+}
+
 data class AgeWidgetConfig(
     val birthDate: String = "2001-01-01",
     val birthHour: Int = 0,
@@ -33,6 +44,7 @@ data class AgeWidgetConfig(
     val separator: String = ".",
     val padTwoDigits: Boolean = true,
     val showLabelsInLabeledMode: Boolean = true,
+    val fontFamily: WidgetFontFamily = WidgetFontFamily.DEFAULT,
     val fontSizeSp: Float = 36f,
     val fontBold: Boolean = true,
     val yearColorHex: String = "#FF3B30",
@@ -54,6 +66,7 @@ data class AgeWidgetConfig(
 data class MessageWidgetConfig(
     val appWidgetId: Int,
     val text: String = "Stay focused. Make today count.",
+    val fontFamily: WidgetFontFamily = WidgetFontFamily.DEFAULT,
     val fontSizeSp: Float = 16f,
     val fontBold: Boolean = false,
     val colorHex: String = "#F2F4F8",
@@ -73,6 +86,7 @@ object ConfigStore {
     private const val KEY_SEPARATOR = "age_separator"
     private const val KEY_PAD_TWO_DIGITS = "age_pad_two_digits"
     private const val KEY_SHOW_LABELS = "age_show_labels"
+    private const val KEY_FONT_FAMILY = "age_font_family"
     private const val KEY_FONT_SIZE = "age_font_size"
     private const val KEY_FONT_BOLD = "age_font_bold"
     private const val KEY_YEAR_COLOR = "age_year_color"
@@ -98,6 +112,7 @@ object ConfigStore {
             separator = p.getString(KEY_SEPARATOR, defaults.separator) ?: defaults.separator,
             padTwoDigits = p.getBoolean(KEY_PAD_TWO_DIGITS, defaults.padTwoDigits),
             showLabelsInLabeledMode = p.getBoolean(KEY_SHOW_LABELS, defaults.showLabelsInLabeledMode),
+            fontFamily = parseEnum(p.getString(KEY_FONT_FAMILY, null), defaults.fontFamily),
             fontSizeSp = p.getFloat(KEY_FONT_SIZE, defaults.fontSizeSp).coerceIn(12f, 96f),
             fontBold = p.getBoolean(KEY_FONT_BOLD, defaults.fontBold),
             yearColorHex = p.getString(KEY_YEAR_COLOR, defaults.yearColorHex) ?: defaults.yearColorHex,
@@ -118,6 +133,7 @@ object ConfigStore {
             .putString(KEY_SEPARATOR, config.separator)
             .putBoolean(KEY_PAD_TWO_DIGITS, config.padTwoDigits)
             .putBoolean(KEY_SHOW_LABELS, config.showLabelsInLabeledMode)
+            .putString(KEY_FONT_FAMILY, config.fontFamily.name)
             .putFloat(KEY_FONT_SIZE, config.fontSizeSp.coerceIn(12f, 96f))
             .putBoolean(KEY_FONT_BOLD, config.fontBold)
             .putString(KEY_YEAR_COLOR, config.yearColorHex)
@@ -135,6 +151,7 @@ object ConfigStore {
         return MessageWidgetConfig(
             appWidgetId = appWidgetId,
             text = p.getString("${prefix}text", defaults.text) ?: defaults.text,
+            fontFamily = parseEnum(p.getString("${prefix}font_family", null), defaults.fontFamily),
             fontSizeSp = p.getFloat("${prefix}font_size", defaults.fontSizeSp).coerceIn(10f, 64f),
             fontBold = p.getBoolean("${prefix}font_bold", defaults.fontBold),
             colorHex = p.getString("${prefix}color", defaults.colorHex) ?: defaults.colorHex,
@@ -153,6 +170,7 @@ object ConfigStore {
         p.edit()
             .putStringSet(KEY_MSG_IDS, ids)
             .putString("${prefix}text", config.text)
+            .putString("${prefix}font_family", config.fontFamily.name)
             .putFloat("${prefix}font_size", config.fontSizeSp.coerceIn(10f, 64f))
             .putBoolean("${prefix}font_bold", config.fontBold)
             .putString("${prefix}color", config.colorHex)
@@ -171,6 +189,7 @@ object ConfigStore {
         p.edit()
             .putStringSet(KEY_MSG_IDS, ids)
             .remove("${prefix}text")
+            .remove("${prefix}font_family")
             .remove("${prefix}font_size")
             .remove("${prefix}font_bold")
             .remove("${prefix}color")

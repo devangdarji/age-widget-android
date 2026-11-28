@@ -15,6 +15,7 @@ import com.agewidget.android.model.AgeWidgetConfig
 import com.agewidget.android.model.ConfigStore
 import com.agewidget.android.model.MessageWidgetConfig
 import com.agewidget.android.model.TextAlignMode
+import com.agewidget.android.model.WidgetFontFamily
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
@@ -58,7 +59,7 @@ object WidgetRenderer {
             config.opacityPercent
         )
 
-        val typeface = if (config.fontBold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+        val typeface = resolveTypeface(config.fontFamily, config.fontBold)
         val baseSizePx = config.fontSizeSp * scaledDensity
 
         val shadowRadius = if (config.textShadow) 3.5f * density else 0f
@@ -219,7 +220,7 @@ object WidgetRenderer {
         val textPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = textColor
             textSize = config.fontSizeSp * scaledDensity
-            typeface = if (config.fontBold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+            typeface = resolveTypeface(config.fontFamily, config.fontBold)
             if (config.textShadow) {
                 setShadowLayer(shadowRadius, 0f, shadowDy, shadowColor)
             }
@@ -249,6 +250,16 @@ object WidgetRenderer {
             canvas.translate(pad.toFloat(), pad.toFloat())
             staticLayout.draw(canvas)
             canvas.restore()
+        }
+    }
+
+    private fun resolveTypeface(fontFamily: WidgetFontFamily, bold: Boolean): Typeface {
+        val style = if (bold) Typeface.BOLD else Typeface.NORMAL
+        val familyName = fontFamily.systemFontName
+        return if (familyName != null) {
+            Typeface.create(familyName, style)
+        } else {
+            if (bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
         }
     }
 

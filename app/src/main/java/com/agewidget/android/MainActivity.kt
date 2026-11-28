@@ -1,5 +1,6 @@
 package com.agewidget.android
 
+import android.app.Activity
 import android.app.AlarmManager
 import android.app.DatePickerDialog
 import android.appwidget.AppWidgetManager
@@ -14,51 +15,52 @@ import android.text.TextWatcher
 import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
+import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.Spinner
+import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
 import com.agewidget.android.core.AgeCalculator
 import com.agewidget.android.model.AgeLayoutMode
 import com.agewidget.android.model.AgeWidgetConfig
 import com.agewidget.android.model.ConfigStore
 import com.agewidget.android.model.TextAlignMode
 import com.agewidget.android.model.UpdateCadence
+import com.agewidget.android.model.WidgetFontFamily
 import com.agewidget.android.ui.MessageEditorActivity
 import com.agewidget.android.widget.AgeWidgetProvider
 import com.agewidget.android.widget.WidgetRenderer
 import com.agewidget.android.widget.WidgetScheduler
-import com.google.android.material.button.MaterialButton
-import com.google.android.material.switchmaterial.SwitchMaterial
 import java.time.LocalDate
 import java.time.LocalDateTime
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : Activity() {
 
     private lateinit var previewImage: ImageView
-    private lateinit var btnPickDate: MaterialButton
+    private lateinit var btnPickDate: Button
     private lateinit var spinnerHour: Spinner
     private lateinit var spinnerLayout: Spinner
     private lateinit var spinnerCadence: Spinner
+    private lateinit var spinnerFontFamily: Spinner
     private lateinit var editSeparator: EditText
     private lateinit var spinnerAlignment: Spinner
-    private lateinit var switchPadDigits: SwitchMaterial
-    private lateinit var switchBold: SwitchMaterial
-    private lateinit var switchShadow: SwitchMaterial
+    private lateinit var switchPadDigits: Switch
+    private lateinit var switchBold: Switch
+    private lateinit var switchShadow: Switch
     private lateinit var editYearColor: EditText
     private lateinit var editRestColor: EditText
     private lateinit var labelFontSize: TextView
     private lateinit var seekFontSize: SeekBar
     private lateinit var labelOpacity: TextView
     private lateinit var seekOpacity: SeekBar
-    private lateinit var btnSaveAge: MaterialButton
+    private lateinit var btnSaveAge: Button
     private lateinit var containerMessageWidgets: LinearLayout
-    private lateinit var btnBatterySettings: MaterialButton
-    private lateinit var btnExactAlarm: MaterialButton
+    private lateinit var btnBatterySettings: Button
+    private lateinit var btnExactAlarm: Button
 
     private var currentBirthDate: String = "2001-01-01"
     private var isInitializing = true
@@ -90,6 +92,7 @@ class MainActivity : AppCompatActivity() {
         spinnerHour = findViewById(R.id.spinner_birth_hour)
         spinnerLayout = findViewById(R.id.spinner_layout)
         spinnerCadence = findViewById(R.id.spinner_cadence)
+        spinnerFontFamily = findViewById(R.id.spinner_font_family)
         editSeparator = findViewById(R.id.edit_separator)
         spinnerAlignment = findViewById(R.id.spinner_alignment)
         switchPadDigits = findViewById(R.id.switch_pad_digits)
@@ -117,6 +120,9 @@ class MainActivity : AppCompatActivity() {
         val cadences = listOf("Hourly (Recommended)", "Daily", "Every Minute")
         spinnerCadence.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, cadences)
 
+        val fonts = WidgetFontFamily.values().map { it.displayName }
+        spinnerFontFamily.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, fonts)
+
         val alignments = listOf("Left", "Center", "Right")
         spinnerAlignment.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, alignments)
     }
@@ -128,6 +134,7 @@ class MainActivity : AppCompatActivity() {
         spinnerHour.setSelection(cfg.birthHour.coerceIn(0, 23))
         spinnerLayout.setSelection(cfg.layout.ordinal)
         spinnerCadence.setSelection(cfg.updateMode.ordinal)
+        spinnerFontFamily.setSelection(cfg.fontFamily.ordinal)
         editSeparator.setText(cfg.separator)
         spinnerAlignment.setSelection(cfg.alignment.ordinal)
         switchPadDigits.isChecked = cfg.padTwoDigits
@@ -175,6 +182,7 @@ class MainActivity : AppCompatActivity() {
         spinnerHour.onItemSelectedListener = itemSelected
         spinnerLayout.onItemSelectedListener = itemSelected
         spinnerCadence.onItemSelectedListener = itemSelected
+        spinnerFontFamily.onItemSelectedListener = itemSelected
         spinnerAlignment.onItemSelectedListener = itemSelected
 
         val watcher = object : TextWatcher {
@@ -247,6 +255,9 @@ class MainActivity : AppCompatActivity() {
         val align = TextAlignMode.values().getOrElse(spinnerAlignment.selectedItemPosition) {
             TextAlignMode.LEFT
         }
+        val fontFamily = WidgetFontFamily.values().getOrElse(spinnerFontFamily.selectedItemPosition) {
+            WidgetFontFamily.DEFAULT
+        }
         val sep = editSeparator.text?.toString()?.ifEmpty { "." } ?: "."
         return AgeWidgetConfig(
             birthDate = currentBirthDate,
@@ -256,6 +267,7 @@ class MainActivity : AppCompatActivity() {
             alignment = align,
             separator = sep,
             padTwoDigits = switchPadDigits.isChecked,
+            fontFamily = fontFamily,
             fontSizeSp = (seekFontSize.progress + 16).toFloat(),
             fontBold = switchBold.isChecked,
             yearColorHex = editYearColor.text?.toString()?.trim().orEmpty().ifEmpty { "#FF3B30" },
@@ -287,7 +299,7 @@ class MainActivity : AppCompatActivity() {
 
         for (widgetId in ids) {
             val msgCfg = ConfigStore.loadMessageConfig(this, widgetId)
-            val btn = MaterialButton(this).apply {
+            val btn = Button(this).apply {
                 text = "Widget #$widgetId: ${msgCfg.text.take(32)}"
                 setOnClickListener {
                     val intent = Intent(this@MainActivity, MessageEditorActivity::class.java).apply {

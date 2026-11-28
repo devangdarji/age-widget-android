@@ -1,5 +1,6 @@
 package com.agewidget.android.ui
 
+import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.Intent
 import android.os.Bundle
@@ -8,22 +9,22 @@ import android.text.TextWatcher
 import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
+import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.SeekBar
 import android.widget.Spinner
+import android.widget.Switch
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
 import com.agewidget.android.R
 import com.agewidget.android.model.ConfigStore
 import com.agewidget.android.model.MessageWidgetConfig
 import com.agewidget.android.model.TextAlignMode
+import com.agewidget.android.model.WidgetFontFamily
 import com.agewidget.android.widget.MessageWidgetProvider
 import com.agewidget.android.widget.WidgetRenderer
-import com.google.android.material.button.MaterialButton
-import com.google.android.material.switchmaterial.SwitchMaterial
 
-class MessageEditorActivity : AppCompatActivity() {
+class MessageEditorActivity : Activity() {
 
     private var appWidgetId: Int = AppWidgetManager.INVALID_APPWIDGET_ID
     private var isInitializing = true
@@ -32,13 +33,14 @@ class MessageEditorActivity : AppCompatActivity() {
     private lateinit var editText: EditText
     private lateinit var editColor: EditText
     private lateinit var spinnerAlign: Spinner
+    private lateinit var spinnerFontFamily: Spinner
     private lateinit var labelFontSize: TextView
     private lateinit var seekFontSize: SeekBar
     private lateinit var labelOpacity: TextView
     private lateinit var seekOpacity: SeekBar
-    private lateinit var switchBold: SwitchMaterial
-    private lateinit var switchShadow: SwitchMaterial
-    private lateinit var btnSave: MaterialButton
+    private lateinit var switchBold: Switch
+    private lateinit var switchShadow: Switch
+    private lateinit var btnSave: Button
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -69,6 +71,7 @@ class MessageEditorActivity : AppCompatActivity() {
         editText = findViewById(R.id.edit_message_text)
         editColor = findViewById(R.id.edit_message_color)
         spinnerAlign = findViewById(R.id.spinner_message_align)
+        spinnerFontFamily = findViewById(R.id.spinner_msg_font_family)
         labelFontSize = findViewById(R.id.label_msg_font_size)
         seekFontSize = findViewById(R.id.seek_msg_font_size)
         labelOpacity = findViewById(R.id.label_msg_opacity)
@@ -81,6 +84,9 @@ class MessageEditorActivity : AppCompatActivity() {
     private fun setupSpinner() {
         val alignments = listOf("Left", "Center", "Right")
         spinnerAlign.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, alignments)
+
+        val fonts = WidgetFontFamily.values().map { it.displayName }
+        spinnerFontFamily.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, fonts)
     }
 
     private fun loadConfig() {
@@ -88,6 +94,7 @@ class MessageEditorActivity : AppCompatActivity() {
         editText.setText(cfg.text)
         editColor.setText(cfg.colorHex)
         spinnerAlign.setSelection(cfg.alignment.ordinal)
+        spinnerFontFamily.setSelection(cfg.fontFamily.ordinal)
 
         val fontProgress = (cfg.fontSizeSp.toInt() - 10).coerceIn(0, 38)
         seekFontSize.progress = fontProgress
@@ -112,13 +119,15 @@ class MessageEditorActivity : AppCompatActivity() {
         editText.addTextChangedListener(watcher)
         editColor.addTextChangedListener(watcher)
 
-        spinnerAlign.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+        val itemSelected = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
                 if (!isInitializing) refreshPreview()
             }
 
             override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
+        spinnerAlign.onItemSelectedListener = itemSelected
+        spinnerFontFamily.onItemSelectedListener = itemSelected
 
         seekFontSize.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
@@ -160,9 +169,13 @@ class MessageEditorActivity : AppCompatActivity() {
         val align = TextAlignMode.values().getOrElse(spinnerAlign.selectedItemPosition) {
             TextAlignMode.LEFT
         }
+        val fontFamily = WidgetFontFamily.values().getOrElse(spinnerFontFamily.selectedItemPosition) {
+            WidgetFontFamily.DEFAULT
+        }
         return MessageWidgetConfig(
             appWidgetId = appWidgetId,
             text = editText.text?.toString().orEmpty().ifBlank { "Stay focused. Make today count." },
+            fontFamily = fontFamily,
             fontSizeSp = (seekFontSize.progress + 10).toFloat(),
             fontBold = switchBold.isChecked,
             colorHex = editColor.text?.toString()?.trim().orEmpty().ifEmpty { "#F2F4F8" },
