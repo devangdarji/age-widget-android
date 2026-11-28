@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Age Widget</string>
+    <string name="age_widget_label">Age Widget</string>
+    <string name="age_widget_description">Transparent live age counter (year.month.day.hour)</string>
+    <string name="message_widget_label">Message Widget</string>
+    <string name="message_widget_description">Transparent custom text or reminder widget</string>
+</resources>
