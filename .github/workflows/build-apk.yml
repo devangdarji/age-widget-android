@@ -48,7 +48,7 @@ jobs:
         run: gradle test assembleDebug --stacktrace
 
       - name: Upload Debug APK artifact
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: AgeWidget-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
@@ -68,9 +68,12 @@ jobs:
 
       - name: Publish GitHub Release
         if: steps.release_meta.outputs.tag != ''
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ steps.release_meta.outputs.tag }}
-          name: ${{ steps.release_meta.outputs.tag }}
-          generate_release_notes: true
-          files: Widget-${{ steps.release_meta.outputs.tag }}.apk
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ steps.release_meta.outputs.tag }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "Widget-${TAG}.apk" --clobber
+          else
+            gh release create "$TAG" "Widget-${TAG}.apk" --title "$TAG" --generate-notes
+          fi
