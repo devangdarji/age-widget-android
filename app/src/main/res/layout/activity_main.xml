@@ -190,13 +190,6 @@
             android:text="Drop shadow (improves readability on bright wallpapers)"
             android:textColor="#D1D5DB" />
 
-        <Switch
-            android:id="@+id/switch_show_app_icon"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Show app icon in App Drawer (tap widget to open settings)"
-            android:textColor="#D1D5DB" />
-
         <!-- Colors -->
         <LinearLayout
             android:layout_width="match_parent"
