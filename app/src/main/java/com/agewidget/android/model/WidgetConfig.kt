@@ -24,7 +24,11 @@ enum class TextAlignMode {
     RIGHT
 }
 
-enum class WidgetFontFamily(val displayName: String, val systemFontName: String?) {
+enum class WidgetFontFamily(
+    val displayName: String,
+    val systemFontName: String?,
+    val assetPath: String? = null
+) {
     DEFAULT("System Default", null),
     SANS_LIGHT("Clean Light", "sans-serif-light"),
     SANS_MEDIUM("Medium", "sans-serif-medium"),
@@ -32,7 +36,13 @@ enum class WidgetFontFamily(val displayName: String, val systemFontName: String?
     SERIF("Serif", "serif"),
     MONOSPACE("Monospace", "monospace"),
     CASUAL("Casual", "casual"),
-    CURSIVE("Cursive", "cursive")
+    CURSIVE("Cursive", "cursive"),
+    SCRIPT_CAVEAT("Script (Caveat / Segoe-style)", "cursive", "fonts/Caveat.ttf"),
+    DANCING_SCRIPT("Dancing Script", "cursive", "fonts/DancingScript.ttf"),
+    PACIFICO("Brush Script (Pacifico)", "cursive", "fonts/Pacifico.ttf"),
+    BEBAS_NEUE("Display (Bebas Neue)", "sans-serif-condensed", "fonts/BebasNeue.ttf"),
+    PLAYFAIR("Editorial (Playfair)", "serif", "fonts/PlayfairDisplay.ttf"),
+    ORBITRON("Digital (Orbitron)", "monospace", "fonts/Orbitron.ttf")
 }
 
 data class AgeWidgetConfig(

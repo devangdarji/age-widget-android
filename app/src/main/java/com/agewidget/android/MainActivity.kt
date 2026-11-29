@@ -4,8 +4,10 @@ import android.app.Activity
 import android.app.AlarmManager
 import android.app.DatePickerDialog
 import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -51,6 +53,7 @@ class MainActivity : Activity() {
     private lateinit var switchPadDigits: Switch
     private lateinit var switchBold: Switch
     private lateinit var switchShadow: Switch
+    private lateinit var switchShowAppIcon: Switch
     private lateinit var editYearColor: EditText
     private lateinit var editRestColor: EditText
     private lateinit var labelFontSize: TextView
@@ -98,6 +101,7 @@ class MainActivity : Activity() {
         switchPadDigits = findViewById(R.id.switch_pad_digits)
         switchBold = findViewById(R.id.switch_bold)
         switchShadow = findViewById(R.id.switch_shadow)
+        switchShowAppIcon = findViewById(R.id.switch_show_app_icon)
         editYearColor = findViewById(R.id.edit_year_color)
         editRestColor = findViewById(R.id.edit_rest_color)
         labelFontSize = findViewById(R.id.label_font_size)
@@ -150,6 +154,11 @@ class MainActivity : Activity() {
         val opacityProgress = (cfg.opacityPercent - 20).coerceIn(0, 80)
         seekOpacity.progress = opacityProgress
         labelOpacity.text = "Opacity: ${opacityProgress + 20}%"
+
+        val aliasComponent = ComponentName(this, "com.agewidget.android.LauncherAlias")
+        val state = packageManager.getComponentEnabledSetting(aliasComponent)
+        switchShowAppIcon.isChecked =
+            state != PackageManager.COMPONENT_ENABLED_STATE_DISABLED
     }
 
     private fun setupListeners() {
@@ -199,6 +208,27 @@ class MainActivity : Activity() {
         switchPadDigits.setOnCheckedChangeListener { _, _ -> if (!isInitializing) refreshPreview() }
         switchBold.setOnCheckedChangeListener { _, _ -> if (!isInitializing) refreshPreview() }
         switchShadow.setOnCheckedChangeListener { _, _ -> if (!isInitializing) refreshPreview() }
+        switchShowAppIcon.setOnCheckedChangeListener { _, isChecked ->
+            if (!isInitializing) {
+                val aliasComponent = ComponentName(this, "com.agewidget.android.LauncherAlias")
+                val newState = if (isChecked) {
+                    PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                } else {
+                    PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+                }
+                packageManager.setComponentEnabledSetting(
+                    aliasComponent,
+                    newState,
+                    PackageManager.DONT_KILL_APP
+                )
+                val msg = if (isChecked) {
+                    "App icon enabled in App Drawer"
+                } else {
+                    "App icon hidden (tap your widget anytime to open settings)"
+                }
+                Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+            }
+        }
 
         seekFontSize.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {

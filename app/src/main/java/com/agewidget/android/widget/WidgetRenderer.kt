@@ -59,7 +59,7 @@ object WidgetRenderer {
             config.opacityPercent
         )
 
-        val typeface = resolveTypeface(config.fontFamily, config.fontBold)
+        val typeface = resolveTypeface(context, config.fontFamily, config.fontBold)
         val baseSizePx = config.fontSizeSp * scaledDensity
 
         val shadowRadius = if (config.textShadow) 3.5f * density else 0f
@@ -220,7 +220,7 @@ object WidgetRenderer {
         val textPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = textColor
             textSize = config.fontSizeSp * scaledDensity
-            typeface = resolveTypeface(config.fontFamily, config.fontBold)
+            typeface = resolveTypeface(context, config.fontFamily, config.fontBold)
             if (config.textShadow) {
                 setShadowLayer(shadowRadius, 0f, shadowDy, shadowColor)
             }
@@ -253,8 +253,21 @@ object WidgetRenderer {
         }
     }
 
-    private fun resolveTypeface(fontFamily: WidgetFontFamily, bold: Boolean): Typeface {
+    private fun resolveTypeface(
+        context: Context,
+        fontFamily: WidgetFontFamily,
+        bold: Boolean
+    ): Typeface {
         val style = if (bold) Typeface.BOLD else Typeface.NORMAL
+        val assetPath = fontFamily.assetPath
+        if (assetPath != null) {
+            try {
+                val base = Typeface.createFromAsset(context.assets, assetPath)
+                return Typeface.create(base, style)
+            } catch (_: Exception) {
+                // Fall back to closest system font if asset isn't bundled
+            }
+        }
         val familyName = fontFamily.systemFontName
         return if (familyName != null) {
             Typeface.create(familyName, style)
