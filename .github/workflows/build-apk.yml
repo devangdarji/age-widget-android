@@ -25,6 +25,16 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Download bundled open-source fonts
+        run: |
+          mkdir -p app/src/main/assets/fonts
+          curl -fsSL "https://github.com/google/fonts/raw/main/ofl/caveat/Caveat%5Bwght%5D.ttf" -o app/src/main/assets/fonts/Caveat.ttf || true
+          curl -fsSL "https://github.com/google/fonts/raw/main/ofl/dancingscript/DancingScript%5Bwght%5D.ttf" -o app/src/main/assets/fonts/DancingScript.ttf || true
+          curl -fsSL "https://github.com/google/fonts/raw/main/ofl/pacifico/Pacifico-Regular.ttf" -o app/src/main/assets/fonts/Pacifico.ttf || true
+          curl -fsSL "https://github.com/google/fonts/raw/main/ofl/bebasneue/BebasNeue-Regular.ttf" -o app/src/main/assets/fonts/BebasNeue.ttf || true
+          curl -fsSL "https://github.com/google/fonts/raw/main/ofl/playfairdisplay/PlayfairDisplay%5Bwght%5D.ttf" -o app/src/main/assets/fonts/PlayfairDisplay.ttf || true
+          curl -fsSL "https://github.com/google/fonts/raw/main/ofl/orbitron/Orbitron%5Bwght%5D.ttf" -o app/src/main/assets/fonts/Orbitron.ttf || true
+
       - name: Run unit tests & build Debug APK
         run: gradle test assembleDebug --stacktrace
 
